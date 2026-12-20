@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Пульт управления плашкой</title>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    background: #18181b;
+    color: #f4f4f5;
+    padding: 18px;
+    max-width: 360px;
+  }
+  label { display: block; font-size: 13px; color: #a1a1aa; margin-bottom: 6px; }
+  input[type="text"], select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #3f3f46;
+    background: #27272a;
+    color: #fff;
+    font-size: 15px;
+    margin-bottom: 14px;
+    box-sizing: border-box;
+  }
+  input[type="range"] { width: 100%; margin-bottom: 16px; }
+  .row { display: flex; gap: 8px; margin-bottom: 14px; }
+  button {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #3f3f46;
+    color: #fff;
+  }
+  button:hover { background: #52525b; }
+  button.primary { background: #db2777; }
+  button.primary:hover { background: #be185d; }
+</style>
+</head>
+<body>
+
+  <label>Пресет игры</label>
+  <select id="gameSelect">
+    <option value="gta6">GTA VI (Vice City)</option>
+    <option value="re9">Resident Evil 9 (Requiem)</option>
+  </select>
+
+  <label>Цветовой акцент</label>
+  <select id="accentSelect">
+    <option value="auto">Авто по процентам (каждые 20%)</option>
+    <option value="cyan">1. Старт (0–19%)</option>
+    <option value="emerald">2. Разгон (20–39%)</option>
+    <option value="gold">3. Середина (40–59%)</option>
+    <option value="crimson">4. Кульминация (60–79%)</option>
+    <option value="sunset">5. Фирменный финал (80–100%)</option>
+  </select>
+
+  <label>Заголовок плашки</label>
+  <input type="text" id="titleInput" value="СЮЖЕТ">
+
+  <label>Процент прохождения: <b id="valLabel">53%</b></label>
+  <input type="range" id="rangeInput" min="0" max="100" value="53">
+
+  <div class="row">
+    <button onclick="changePercent(-5)">-5%</button>
+    <button onclick="changePercent(-1)">-1%</button>
+    <button onclick="changePercent(1)">+1%</button>
+    <button onclick="changePercent(5)">+5%</button>
+  </div>
+
+  <div class="row">
+    <button class="primary" id="toggleBtn" onclick="toggleVisible()">Скрыть плашку</button>
+  </div>
+
+<script>
+  const gameSelect = document.getElementById('gameSelect');
+  const accentSelect = document.getElementById('accentSelect');
+  const titleInput = document.getElementById('titleInput');
+  const rangeInput = document.getElementById('rangeInput');
+  const valLabel = document.getElementById('valLabel');
+  const toggleBtn = document.getElementById('toggleBtn');
+
+  let state = { game: 'gta6', title: 'СЮЖЕТ', percent: 53, visible: true, accent: 'auto' };
+
+  function syncUI() {
+    gameSelect.value = state.game || 'gta6';
+    accentSelect.value = state.accent || 'auto';
+    titleInput.value = state.title || '';
+    rangeInput.value = state.percent;
+    valLabel.textContent = state.percent + '%';
+    toggleBtn.textContent = state.visible ? 'Скрыть плашку' : 'Показать плашку';
+  }
+
+  async function save() {
+    syncUI();
+    await fetch('/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state)
+    });
+  }
+
+  fetch('/state').then(r => r.json()).then(data => {
+    state = data;
+    syncUI();
+  });
+
+  gameSelect.addEventListener('change', () => { state.game = gameSelect.value; save(); });
+  accentSelect.addEventListener('change', () => { state.accent = accentSelect.value; save(); });
+  titleInput.addEventListener('input', () => { state.title = titleInput.value; save(); });
+  rangeInput.addEventListener('input', () => { state.percent = Number(rangeInput.value); save(); });
+
+  function changePercent(delta) {
+    state.percent = Math.max(0, Math.min(100, state.percent + delta));
+    save();
+  }
+
+  function toggleVisible() {
+    state.visible = !state.visible;
+    save();
+  }
+</script>
+</body>
+</html>

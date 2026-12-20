@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: transparent;
+    overflow: hidden;
+    font-family: 'Impact', 'Arial Black', sans-serif;
+    padding: 30px;
+  }
+
+  .card {
+    display: flex;
+    align-items: center;
+    width: 780px;
+    height: 150px;
+    padding: 18px 28px;
+    border-radius: 26px;
+    background: #101218;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    position: relative;
+    overflow: hidden;
+
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.6s ease,
+                border-radius 0.45s ease;
+  }
+
+  .card.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .card.game-re9 {
+    border-radius: 14px;
+  }
+
+  .bg-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-cyan    { background: linear-gradient(135deg, rgba(11, 32, 46, 0.94), rgba(8, 17, 28, 0.96)); }
+  .bg-emerald { background: linear-gradient(135deg, rgba(12, 38, 28, 0.94), rgba(8, 20, 16, 0.96)); }
+  .bg-gold    { background: linear-gradient(135deg, rgba(42, 30, 12, 0.94), rgba(22, 16, 8, 0.96)); }
+  .bg-crimson { background: linear-gradient(135deg, rgba(46, 14, 22, 0.94), rgba(24, 8, 13, 0.96)); }
+  .bg-sunset  { background: linear-gradient(135deg, rgba(46, 16, 48, 0.93), rgba(22, 10, 28, 0.96)); }
+  .bg-re9     { background: linear-gradient(135deg, rgba(22, 24, 29, 0.95), rgba(10, 11, 14, 0.98)); }
+
+  .game-gta6.theme-cyan    .bg-cyan,
+  .game-gta6.theme-emerald .bg-emerald,
+  .game-gta6.theme-gold    .bg-gold,
+  .game-gta6.theme-crimson .bg-crimson,
+  .game-gta6.theme-sunset  .bg-sunset,
+  .game-re9                .bg-re9 { opacity: 1; }
+
+  .game-gta6.theme-cyan    { border-color: rgba(0, 229, 255, 0.35); }
+  .game-gta6.theme-emerald { border-color: rgba(52, 211, 153, 0.35); }
+  .game-gta6.theme-gold    { border-color: rgba(251, 191, 36, 0.36); }
+  .game-gta6.theme-crimson { border-color: rgba(251, 113, 133, 0.35); }
+  .game-gta6.theme-sunset  { border-color: rgba(255, 130, 220, 0.32); }
+
+  .game-re9.theme-cyan    { border-color: rgba(220, 38, 38, 0.55); }
+  .game-re9.theme-emerald { border-color: rgba(234, 88, 12, 0.50); }
+  .game-re9.theme-gold    { border-color: rgba(234, 179, 8, 0.50); }
+  .game-re9.theme-crimson { border-color: rgba(16, 185, 129, 0.50); }
+  .game-re9.theme-sunset  { border-color: rgba(225, 29, 72, 0.60); }
+
+  .bg-watermark {
+    position: absolute;
+    right: 110px;
+    bottom: -15px;
+    width: 180px;
+    height: 180px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 0.5s ease;
+  }
+  .game-gta6 .wm-gta6 { opacity: 0.08; }
+  .game-re9  .wm-re9  { opacity: 0.06; bottom: -10px; right: 120px; width: 170px; height: 170px; }
+
+  .logo-wrap {
+    width: 105px;
+    height: 100px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .logo-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transform: scale(0.92);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  .game-gta6 .logo-gta6 { opacity: 1; transform: scale(1); }
+  .game-re9  .logo-re9  { opacity: 1; transform: scale(1); }
+
+  .logo-grad {
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .theme-cyan    .grad-cyan,
+  .theme-emerald .grad-emerald,
+  .theme-gold    .grad-gold,
+  .theme-crimson .grad-crimson,
+  .theme-sunset  .grad-sunset { opacity: 1; }
+
+  .divider {
+    width: 2px;
+    height: 92px;
+    background: rgba(255, 255, 255, 0.18);
+    margin: 0 24px;
+    flex-shrink: 0;
+    z-index: 2;
+  }
+  .game-re9 .divider {
+    background: rgba(225, 29, 72, 0.45);
+  }
+
+  .center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    z-index: 2;
+  }
+
+  .title {
+    color: #ffffff;
+    font-size: 36px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    line-height: 1;
+    transition: letter-spacing 0.4s ease;
+  }
+  .game-re9 .title {
+    letter-spacing: 3px;
+  }
+
+  .bar-bg {
+    width: 100%;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 99px;
+    overflow: hidden;
+    transition: border-radius 0.4s ease;
+  }
+  .game-re9 .bar-bg {
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .bar-fill {
+    height: 100%;
+    width: 53%;
+    border-radius: 99px;
+    position: relative;
+    overflow: hidden;
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.4s ease;
+  }
+  .game-re9 .bar-fill {
+    border-radius: 3px;
+  }
+
+  .bar-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  .game-gta6 .bar-cyan    { background: linear-gradient(90deg, #0077b6 0%, #00e5ff 55%, #90e0ef 100%); }
+  .game-gta6 .bar-emerald { background: linear-gradient(90deg, #059669 0%, #10b981 55%, #a7f3d0 100%); }
+  .game-gta6 .bar-gold    { background: linear-gradient(90deg, #b45309 0%, #f59e0b 55%, #fde68a 100%); }
+  .game-gta6 .bar-crimson { background: linear-gradient(90deg, #9f1239 0%, #f43f5e 55%, #fda4af 100%); }
+  .game-gta6 .bar-sunset  { background: linear-gradient(90deg, #9b4dca 0%, #ff4f9a 55%, #ffc371 100%); }
+
+  .game-re9 .bar-cyan     { background: linear-gradient(90deg, #7f1d1d 0%, #dc2626 65%, #f87171 100%); }
+  .game-re9 .bar-emerald  { background: linear-gradient(90deg, #9a3412 0%, #ea580c 65%, #fdba74 100%); }
+  .game-re9 .bar-gold     { background: linear-gradient(90deg, #854d0e 0%, #eab308 65%, #fef08a 100%); }
+  .game-re9 .bar-crimson  { background: linear-gradient(90deg, #065f46 0%, #10b981 65%, #6ee7b7 100%); }
+  .game-re9 .bar-sunset   { background: linear-gradient(90deg, #991b1b 0%, #e11d48 60%, #f8fafc 100%); }
+
+  .theme-cyan    .bar-cyan,
+  .theme-emerald .bar-emerald,
+  .theme-gold    .bar-gold,
+  .theme-crimson .bar-crimson,
+  .theme-sunset  .bar-sunset { opacity: 1; }
+
+  .percent {
+    color: #ffffff;
+    font-size: 64px;
+    line-height: 1;
+    margin-left: 26px;
+    min-width: 145px;
+    text-align: right;
+    z-index: 2;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<div class="card visible game-gta6 theme-gold" id="card">
+  <div class="bg-layer bg-cyan"></div>
+  <div class="bg-layer bg-emerald"></div>
+  <div class="bg-layer bg-gold"></div>
+  <div class="bg-layer bg-crimson"></div>
+  <div class="bg-layer bg-sunset"></div>
+  <div class="bg-layer bg-re9"></div>
+
+  <div class="logo-wrap">
+    <svg class="logo-svg logo-gta6" viewBox="0 0 120 110">
+      <defs>
+        <linearGradient id="gCyan" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#0077b6"/>
+          <stop offset="55%" stop-color="#00e5ff"/>
+          <stop offset="100%" stop-color="#90e0ef"/>
+        </linearGradient>
+        <linearGradient id="gEmerald" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#059669"/>
+          <stop offset="55%" stop-color="#10b981"/>
+          <stop offset="100%" stop-color="#a7f3d0"/>
+        </linearGradient>
+        <linearGradient id="gGold" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#b45309"/>
+          <stop offset="55%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#fde68a"/>
+        </linearGradient>
+        <linearGradient id="gCrimson" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#9f1239"/>
+          <stop offset="55%" stop-color="#f43f5e"/>
+          <stop offset="100%" stop-color="#fda4af"/>
+        </linearGradient>
+        <linearGradient id="gSunset" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#9b4dca"/>
+          <stop offset="55%" stop-color="#ff4f9a"/>
+          <stop offset="100%" stop-color="#ffc371"/>
+        </linearGradient>
+        <clipPath id="viClip">
+          <polygon points="4,8 34,8 50,72 68,8 92,8 62,102 34,102"/>
+          <polygon points="96,8 116,8 96,102 76,102"/>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#viClip)">
+        <rect class="logo-grad grad-cyan"    width="120" height="110" fill="url(#gCyan)"/>
+        <rect class="logo-grad grad-emerald" width="120" height="110" fill="url(#gEmerald)"/>
+        <rect class="logo-grad grad-gold"    width="120" height="110" fill="url(#gGold)"/>
+        <rect class="logo-grad grad-crimson" width="120" height="110" fill="url(#gCrimson)"/>
+        <rect class="logo-grad grad-sunset"  width="120" height="110" fill="url(#gSunset)"/>
+
+        <path d="M52,108 Q64,72 74,44" stroke="#180a1c" stroke-width="5" fill="none"/>
+        <g transform="translate(74,44)" fill="#180a1c">
+          <path d="M0,0 Q-22,-10 -34,4 Q-18,-2 0,2 Z"/>
+          <path d="M0,0 Q-26,4 -32,20 Q-16,8 0,3 Z"/>
+          <path d="M0,0 Q-10,-20 -26,-16 Q-12,-12 0,1 Z"/>
+          <path d="M0,0 Q22,-12 34,2 Q18,-3 0,2 Z"/>
+          <path d="M0,0 Q26,2 32,18 Q16,7 0,3 Z"/>
+          <path d="M0,0 Q12,-20 26,-15 Q12,-12 0,1 Z"/>
+        </g>
+        <path d="M36,108 Q38,90 40,76" stroke="#180a1c" stroke-width="3.5" fill="none"/>
+        <g transform="translate(40,76) scale(0.6)" fill="#180a1c">
+          <path d="M0,0 Q-22,-10 -34,4 Q-18,-2 0,2 Z"/>
+          <path d="M0,0 Q-26,4 -32,20 Q-16,8 0,3 Z"/>
+          <path d="M0,0 Q22,-12 34,2 Q18,-3 0,2 Z"/>
+          <path d="M0,0 Q26,2 32,18 Q16,7 0,3 Z"/>
+        </g>
+      </g>
+    </svg>
+
+    <svg class="logo-svg logo-re9" viewBox="0 0 110 110">
+      <g transform="translate(55,55)">
+        <polygon points="0,0 -18,-44 18,-44" fill="#dc2626"/>
+        <polygon points="0,0 18,-44 44,-18" fill="#f8fafc"/>
+        <polygon points="0,0 44,-18 44,18" fill="#dc2626"/>
+        <polygon points="0,0 44,18 18,44" fill="#f8fafc"/>
+        <polygon points="0,0 18,44 -18,44" fill="#dc2626"/>
+        <polygon points="0,0 -18,44 -44,18" fill="#f8fafc"/>
+        <polygon points="0,0 -44,18 -44,-18" fill="#dc2626"/>
+        <polygon points="0,0 -44,-18 -18,-44" fill="#f8fafc"/>
+        <polygon points="-18,-44 18,-44 44,-18 44,18 18,44 -18,44 -44,18 -44,-18"
+                 fill="none" stroke="#0f1115" stroke-width="3"/>
+        <circle cx="0" cy="0" r="22" fill="#0f1115" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="0" y="9" text-anchor="middle" fill="#ffffff" font-family="Impact, Arial Black, sans-serif" font-size="25" letter-spacing="1">IX</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="center">
+    <div class="title" id="titleText">СЮЖЕТ</div>
+    <div class="bar-bg">
+      <div class="bar-fill" id="barFill">
+        <div class="bar-layer bar-cyan"></div>
+        <div class="bar-layer bar-emerald"></div>
+        <div class="bar-layer bar-gold"></div>
+        <div class="bar-layer bar-crimson"></div>
+        <div class="bar-layer bar-sunset"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="percent" id="percentText">53%</div>
+
+  <svg class="bg-watermark wm-gta6" viewBox="0 0 100 100">
+    <path d="M45,100 Q52,60 60,30" stroke="#fff" stroke-width="4" fill="none"/>
+    <g transform="translate(60,30)" fill="#fff">
+      <path d="M0,0 Q-25,-10 -38,5 Q-20,-2 0,2 Z"/>
+      <path d="M0,0 Q-28,5 -35,22 Q-18,8 0,3 Z"/>
+      <path d="M0,0 Q25,-12 38,3 Q20,-3 0,2 Z"/>
+      <path d="M0,0 Q28,3 35,20 Q18,7 0,3 Z"/>
+    </g>
+  </svg>
+
+  <svg class="bg-watermark wm-re9" viewBox="0 0 100 100">
+    <g transform="translate(50,52)" fill="none" stroke="#fff" stroke-width="6">
+      <circle cx="0" cy="-16" r="18"/>
+      <circle cx="-14" cy="10" r="18"/>
+      <circle cx="14" cy="10" r="18"/>
+      <circle cx="0" cy="2" r="7" fill="#fff"/>
+    </g>
+  </svg>
+</div>
+
+<script>
+  const card = document.getElementById('card');
+  const titleText = document.getElementById('titleText');
+  const percentText = document.getElementById('percentText');
+  const barFill = document.getElementById('barFill');
+
+  const validThemes = ['cyan', 'emerald', 'gold', 'crimson', 'sunset'];
+  const validGames = ['gta6', 're9'];
+  let activeTheme = 'gold';
+  let activeGame = 'gta6';
+  let isVisible = true;
+  let currentPercent = 53;
+  let targetPercent = 53;
+  let animFrame = null;
+
+  function getAutoTheme(pct) {
+    if (pct < 20) return 'cyan';
+    if (pct < 40) return 'emerald';
+    if (pct < 60) return 'gold';
+    if (pct < 80) return 'crimson';
+    return 'sunset';
+  }
+
+  function updateClasses() {
+    card.className = 'card game-' + activeGame + ' theme-' + activeTheme + (isVisible ? ' visible' : '');
+  }
+
+  function setTheme(themeKey) {
+    const key = validThemes.includes(themeKey) ? themeKey : 'sunset';
+    if (key !== activeTheme) {
+      activeTheme = key;
+      updateClasses();
+    }
+  }
+
+  function setGame(gameKey) {
+    const key = validGames.includes(gameKey) ? gameKey : 'gta6';
+    if (key !== activeGame) {
+      activeGame = key;
+      updateClasses();
+    }
+  }
+
+  function animateNumber(target, isAuto) {
+    if (target === targetPercent && currentPercent === target) {
+      if (isAuto) setTheme(getAutoTheme(target));
+      return;
+    }
+    targetPercent = target;
+    if (animFrame) cancelAnimationFrame(animFrame);
+
+    const start = currentPercent;
+    const diff = target - start;
+    const duration = 550;
+    const startTime = performance.now();
+
+    function step(now) {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      currentPercent = Math.round(start + diff * eased);
+      percentText.textContent = currentPercent + '%';
+
+      if (isAuto) {
+        setTheme(getAutoTheme(currentPercent));
+      }
+
+      if (progress < 1) {
+        animFrame = requestAnimationFrame(step);
+      } else {
+        currentPercent = target;
+        percentText.textContent = target + '%';
+        if (isAuto) setTheme(getAutoTheme(target));
+      }
+    }
+    animFrame = requestAnimationFrame(step);
+  }
+
+  function applyState(state) {
+    setGame(state.game || 'gta6');
+    titleText.textContent = state.title || '';
+    isVisible = Boolean(state.visible);
+    updateClasses();
+
+    const target = Math.max(0, Math.min(100, Number(state.percent) || 0));
+    const mode = state.accent || 'auto';
+    const isAuto = (mode === 'auto');
+
+    if (!isAuto) {
+      setTheme(mode);
+    }
+
+    barFill.style.width = target + '%';
+    animateNumber(target, isAuto);
+  }
+
+  async function poll() {
+    try {
+      const res = await fetch('/state?nocache=' + Date.now());
+      const data = await res.json();
+      applyState(data);
+    } catch (e) {}
+  }
+
+  setInterval(poll, 180);
+  poll();
+</script>
+</body>
+</html>
